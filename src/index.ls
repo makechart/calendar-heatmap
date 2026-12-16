@@ -509,15 +509,20 @@ mod = ({context, t}) ->
         n.setAttribute \dominant-baseline, base
         n.setAttribute \fill, \currentColor
         n
-      @local.measure!done!
+      mt = @local.measure!
+      # 星期標籤最寬的字 ( vertical 時橫排在塊的上方, 要跟它比 )
+      rows = @local.weekday-rows!
+      wdw = Math.max.apply(Math, [0] ++ rows.map ~> mt.w(@local.weekday-name((it + @ws) % 7)))
+      mt.done!
+      # 隔一天標的時候兩格才放一個字, 格子小到字會疊在一起就不標
+      step = (if rows.length == 7 => s else 2 * s)
+      if rows.length and (if vertical => step < wdw + fs * 0.3 else step < fs * 1.1) => rows = []
       for b in @blocks
         # 年份: 塊的左上
         if cfg.year.label != false and b.label =>
           n = text b.label, (if vertical => b.ox else b.ox), b.oy - (if vertical and cfg.weekday.label != \none => fs * 1.5 else if !vertical and cfg.month.label != false => fs * 1.5 else 0) - yh / 2, \start
           n.setAttribute \font-weight, \bold
-        # 星期. 隔一天標的時候兩格才放一個字, 格子小到字會疊在一起就不標
-        rows = @local.weekday-rows!
-        if rows.length and (if rows.length == 7 => s else 2 * s) < fs * 1.1 and !vertical => rows = []
+        # 星期
         for r in rows
           name = @local.weekday-name((r + @ws) % 7)
           if vertical => text name, b.ox + (r + 0.5) * s, b.oy - fs * 0.75, \middle
