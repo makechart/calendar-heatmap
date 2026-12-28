@@ -24,6 +24,14 @@ palettes =
   sequential: {name: "greens", colors: <[#d6f0d0 #9be9a8 #40c463 #30a14e #216e39]>}
   diverging: {name: "rdbu", colors: <[#2166ac #67a9cf #f7f7f7 #ef8a62 #b2182b]>}
 
+# 給編輯器看的: 格子一律依數值上色, 頂層 palette 沒有作用, 顏色由 heat 的色票決定
+pal-inactive = <[diverging sequential]>.map (hm) ->
+  when: if hm == \diverging => {cfg: {'heat.mode': \diverging}} else {}
+  use: "heat.#hm"
+  reason:
+    en: "cells are colored by value, so their colors come from heat / #hm; this palette has no effect"
+    "zh-TW": "依數值上色，顏色由 heat 的 #hm 色票決定；這組色盤沒有作用"
+
 # ---------------------------------------------------------------- 時間
 #
 # 一律用 UTC 算 ( 同 gantt ): 資料裡的日期是「牆上的時間」, 不該因為看的人在哪個時區就差一天.
@@ -220,6 +228,7 @@ mod = ({context, t}) ->
     preset: \default
     tip: \tip
   }) <<< {
+    palette: {} <<< chart.utils.config.preset.default.palette <<< {inactive: pal-inactive}
     aggregate: type: \choice, values: <[sum mean count min max]>, default: \sum, desc: {en: "how several rows on the same day are combined; without a value field, days count rows", "zh-TW": "同一天有好幾列時如何合併；沒有綁數值時，每天的值是列數"}
     range: type: \choice, values: <[year data]>, default: \year, desc: {en: "year: whole calendar years, one block per year; data: one block from the first to the last day in the data", "zh-TW": "year：整個年度，一年一塊；data：從資料的第一天到最後一天，畫成一塊"}
     direction: type: \choice, values: <[horizontal vertical]>, default: \horizontal, desc: {en: "horizontal: weeks run left to right; vertical: weeks run top to bottom, for narrow layouts", "zh-TW": "horizontal：一週一欄，由左往右；vertical：一週一列，由上往下，適合窄的版面"}
